@@ -32,10 +32,9 @@ python -m pip install --upgrade pip
 python -m pip install numpy matplotlib pybind11 setuptools
 ```
 
-Добавьте каталог `bin` MinGW-w64 в `PATH` и укажите GCC для `setuptools`:
+Убедитесь, что каталог `bin` MinGW-w64 добавлен в `PATH`, и укажите GCC для `setuptools`:
 
 ```powershell
-$env:Path = "C:\Qt\Tools\mingw1310_64\bin;$env:Path"
 $env:CC = "gcc"
 $env:CXX = "g++"
 python setup.py build_ext --inplace
