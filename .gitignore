@@ -1,2 +1,12 @@
 mise.local.toml
 integration.cp312-win_amd64.pyd
+report.md
+/.vscode/
+/.venv/
+/__pycache__/
+/benchmark_results/
+/build/
+/diagrams/
+/report_theoret/
+report.pdf
+report-pdf.css

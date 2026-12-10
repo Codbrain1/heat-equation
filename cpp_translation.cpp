@@ -14,7 +14,8 @@ PYBIND11_MODULE(integration, m) {
         py::arg("tau"),
         py::arg("iterations"),
         py::arg("T_0"),
-        py::arg("num_threads"));
+        py::arg("num_threads") = 1,
+        py::arg("schedule") = "static");
     m.def(
         "implicit_integration",
         &implicit_integration,
@@ -23,7 +24,17 @@ PYBIND11_MODULE(integration, m) {
         py ::arg("tau"),
         py::arg("iterations"),
         py::arg("T_0"),
-        py::arg("num_threads"));
+        py::arg("num_threads") = 1);
+    m.def(
+        "implicit_integration_cascade",
+        &implicit_integration_cascade,
+        "Integrate temperature field with the implicit cascade method",
+        py::arg("x"),
+        py::arg("tau"),
+        py::arg("iterations"),
+        py::arg("T_0"),
+        py::arg("num_threads") = 1,
+        py::arg("schedule") = "static");
     m.def(
         "implicit_integration_jacobi",
         &implicit_integration_jacobi,
@@ -32,7 +43,8 @@ PYBIND11_MODULE(integration, m) {
         py::arg("tau"),
         py::arg("iterations"),
         py::arg("T_0"),
-        py::arg("num_threads") = 1);
+        py::arg("num_threads") = 1,
+        py::arg("schedule") = "static");
     m.def(
         "nonlinear_implicit_integration",
         &nonlinear_implicit_integration,

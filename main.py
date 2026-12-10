@@ -25,6 +25,7 @@ sigma = 0.5
 METHOD_LABELS = {
     "explicit": "Явная схема",
     "implicit": "Неявная схема",
+    "cascade": "Неявная схема (каскадный метод)",
     "jacobi": "Неявная схема (метод Якоби)",
     "nonlinear": "Неявная нелинейная схема",
 }
@@ -45,6 +46,12 @@ def parse_args():
         type=int,
         default=1,
         help="число потоков для C++-функций",
+    )
+    parser.add_argument(
+        "--schedule",
+        choices=("static", "dynamic", "guided"),
+        default="static",
+        help="расписание OpenMP для параллельных методов (по умолчанию: static)",
     )
     parser.add_argument(
         "--steps",
@@ -126,6 +133,7 @@ def advance_temperature(temperature, iterations=1):
             iterations,
             initial_values,
             args.threads,
+            args.schedule,
         )
     elif args.method == "implicit":
         result = call_cpp(
@@ -136,6 +144,16 @@ def advance_temperature(temperature, iterations=1):
             initial_values,
             args.threads,
         )
+    elif args.method == "cascade":
+        result = call_cpp(
+            integration.implicit_integration_cascade,
+            x_values,
+            tau,
+            iterations,
+            initial_values,
+            args.threads,
+            args.schedule,
+        )
     elif args.method == "jacobi":
         result = call_cpp(
             integration.implicit_integration_jacobi,
@@ -144,6 +162,7 @@ def advance_temperature(temperature, iterations=1):
             iterations,
             initial_values,
             args.threads,
+            args.schedule,
         )
     else:
         result = call_cpp(

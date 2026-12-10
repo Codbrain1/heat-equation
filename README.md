@@ -6,6 +6,7 @@
 
 - Явная разностная схема: `--method explicit`.
 - Неявная схема с методом прогонки: `--method implicit`.
+- Неявная схема с каскадным методом: `--method cascade`.
 - Неявная схема с итерационным методом Якоби: `--method jacobi`.
 - Неявная нелинейная схема: `--method nonlinear`.
 - Визуализация эволюции температуры через Matplotlib.
@@ -37,7 +38,7 @@ python -m pip install numpy matplotlib pybind11 setuptools
 ```powershell
 $env:CC = "gcc"
 $env:CXX = "g++"
-python setup.py build_ext --inplace
+python setup.py build_ext --inplace --compiler=mingw32
 ```
 
 После успешной сборки в корне появится файл расширения `integration*.pyd`.
@@ -58,6 +59,7 @@ python main.py --method explicit --threads 2 --steps 1000 --points 10000
 | --- | --- |
 | `explicit` | Явная схема |
 | `implicit` | Неявная схема с методом прогонки |
+| `cascade` | Неявная схема с каскадным методом |
 | `jacobi` | Неявная схема с методом Якоби |
 | `nonlinear` | Неявная нелинейная схема |
 
@@ -66,6 +68,7 @@ python main.py --method explicit --threads 2 --steps 1000 --points 10000
 | Параметр | Описание | По умолчанию |
 | --- | --- | --- |
 | `--threads N` | Число OpenMP-потоков | `1` |
+| `--schedule NAME` | Расписание OpenMP для `explicit`, `cascade` и `jacobi`: `static`, `dynamic` или `guided` | `static` |
 | `--steps N` | Число временных шагов | `79999` |
 | `--points N` | Число пространственных точек | `10000` |
 | `--timing` | Вывести время вызовов C++ после закрытия окна | выключен |
@@ -78,6 +81,13 @@ python main.py --method explicit --threads 2 --steps 1000 --points 10000
 ```powershell
 python main.py --method explicit --benchmark --points 100000 --steps 1000 --threads 1
 python main.py --method explicit --benchmark --points 100000 --steps 1000 --threads 2
+python main.py --method explicit --benchmark --points 100000 --steps 1000 --threads 2 --schedule dynamic
+```
+
+При прямом вызове из Python расписание передаётся последним аргументом или по имени:
+
+```python
+integration.apparent_integration(x, tau, iterations, temperatures, num_threads=4, schedule="guided")
 ```
 
 Не существует универсально оптимального числа потоков. Явная схема ограничена пропускной способностью памяти и требует синхронизации между временными слоями, поэтому больше потоков не всегда означает быстрее. Следует сравнивать результаты на целевой машине с одинаковыми `--points` и `--steps`.
