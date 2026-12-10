@@ -1,3 +1,4 @@
+import argparse
 import csv
 import os
 import platform
@@ -54,7 +55,20 @@ SCALING_SIZES = {
 }
 REPEATS = 2
 MIN_CPU_SECONDS = 0.25
-OUTPUT = Path("benchmark_results")
+DEFAULT_OUTPUT = Path("benchmark_results")
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Измерить производительность численных схем и построить графики"
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_OUTPUT,
+        help="каталог для CSV и графиков (по умолчанию: benchmark_results)",
+    )
+    return parser.parse_args()
 
 
 def measure(method, size, steps, threads, schedule):
@@ -83,7 +97,9 @@ def measure(method, size, steps, threads, schedule):
 
 
 def main():
-    OUTPUT.mkdir(exist_ok=True)
+    args = parse_args()
+    output = args.output
+    output.mkdir(parents=True, exist_ok=True)
     rows = []
     for method, (_, parallel) in METHODS.items():
         steps = METHOD_STEPS[method]
@@ -110,7 +126,7 @@ def main():
         row["cpu_seconds_per_cell"] = row["cpu_seconds"] / row["points"]
         row["speedup"] = baselines[row["method"], row["points"]] / row["wall_seconds"]
         row["efficiency"] = row["speedup"] / row["threads"]
-    with (OUTPUT / "measurements.csv").open("w", encoding="utf-8", newline="") as file:
+    with (output / "measurements.csv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=rows[0].keys())
         writer.writeheader()
         writer.writerows(rows)
@@ -145,9 +161,12 @@ def main():
             + (f", масштабирование: {SCALING_SIZES[method]} узлов" if parallel else ""),
             fontsize=10,
         )
-        fig.savefig(OUTPUT / f"{method}.png", dpi=150)
+        fig.savefig(output / f"{method}.png", dpi=150)
         plt.close(fig)
-    (OUTPUT / "environment.txt").write_text(f"{platform.platform()}\n{platform.processor()}\nPython {platform.python_version()}\n", encoding="utf-8")
+    (output / "environment.txt").write_text(
+        f"{platform.platform()}\n{platform.processor()}\nPython {platform.python_version()}\n",
+        encoding="utf-8",
+    )
 
 
 if __name__ == "__main__":

@@ -18,6 +18,7 @@ import integration
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation
+from matplotlib.animation import PillowWriter
 
 Beta = 0.5
 sigma = 0.5
@@ -76,6 +77,24 @@ def parse_args():
         action="store_true",
         help="выполнить все шаги без анимации для сравнения производительности",
     )
+    parser.add_argument(
+        "--save-animation",
+        type=Path,
+        metavar="PATH",
+        help="сохранить анимацию в GIF-файл по указанному пути",
+    )
+    parser.add_argument(
+        "--animation-frames",
+        type=int,
+        default=200,
+        help="максимальное число кадров при сохранении GIF (по умолчанию: 200)",
+    )
+    parser.add_argument(
+        "--animation-fps",
+        type=int,
+        default=20,
+        help="частота кадров сохраняемого GIF (по умолчанию: 20)",
+    )
     args = parser.parse_args()
     if args.threads < 1:
         parser.error("--threads должно быть положительным числом")
@@ -83,6 +102,12 @@ def parse_args():
         parser.error("--steps должно быть положительным числом")
     if args.points < 3:
         parser.error("--points должно быть не меньше 3")
+    if args.animation_frames < 2:
+        parser.error("--animation-frames должно быть не меньше 2")
+    if args.animation_fps < 1:
+        parser.error("--animation-fps должно быть положительным числом")
+    if args.benchmark and args.save_animation:
+        parser.error("--benchmark нельзя использовать вместе с --save-animation")
     return args
 
 
@@ -106,6 +131,7 @@ T_0 = 1.0 - x
 tau = float(t[1] - t[0])
 function_time = 0.0
 function_calls = 0
+current_step = 0
 
 
 def call_cpp(function, *function_args):
@@ -199,16 +225,21 @@ ax.legend()
 
 
 def init():
+    global T_0, current_step
+
+    T_0 = 1.0 - x
+    current_step = 0
     line0.set_data(x, T_0)
     ax.set_title(f"{METHOD_LABELS[args.method]}, t=0.00")
     return (line0,)
 
 
 def update(frame):
-    global T_0
+    global T_0, current_step
 
-    if frame > 0:
-        T_0 = advance_temperature(T_0)
+    if frame > current_step:
+        T_0 = advance_temperature(T_0, frame - current_step)
+        current_step = frame
 
     line0.set_data(x, T_0)
     ax.set_title(f"{METHOD_LABELS[args.method]}, t={t[frame]:.2f}")
@@ -218,7 +249,11 @@ def update(frame):
 ani = FuncAnimation(
     fig,
     update,
-    frames=range(tn),
+    frames=(
+        np.unique(np.linspace(0, args.steps, min(args.animation_frames, tn), dtype=int))
+        if args.save_animation
+        else range(tn)
+    ),
     init_func=init,
     interval=1,
     blit=False,
@@ -226,7 +261,12 @@ ani = FuncAnimation(
     cache_frame_data=False,
 )
 
-plt.show()
+if args.save_animation:
+    args.save_animation.parent.mkdir(parents=True, exist_ok=True)
+    ani.save(args.save_animation, writer=PillowWriter(fps=args.animation_fps), dpi=120)
+    print(f"Анимация сохранена: {args.save_animation}")
+else:
+    plt.show()
 
 if args.timing:
     if function_calls:
