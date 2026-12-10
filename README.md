@@ -144,3 +144,7 @@ $$
 - [calculations.cpp](./calculations.cpp) — численные методы на C++.
 - [cpp_translation.cpp](./cpp_translation.cpp) — экспорт C++-функций в Python через `pybind11`.
 - [setup.py](./setup.py) — сборка расширения `integration`.
+
+## Лицензия
+
+Проект распространяется по лицензии [GNU General Public License v3.0](./LICENSE). Полный текст лицензии находится в файле [LICENSE](./LICENSE).

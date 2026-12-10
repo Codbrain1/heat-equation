@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Licensed under the GNU General Public License v3.0. See LICENSE.
+
 from setuptools import Extension, setup
 import pybind11
 
